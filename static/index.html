@@ -112,8 +112,9 @@
     </section>
   </main>
 
-  <script>
-    const CHUNK_SIZE = 2 * 1024 * 1024; // هر تکه ۲ مگابایت
+   <script>
+    const CHUNK_SIZE = 1 * 1024 * 1024; // هر تکه ۱ مگابایت
+    const PARALLEL_UPLOADS = 4;         // ارسال ۴ تکه هم‌زمان (مثل IDM)
 
     const form = document.getElementById("uploadForm");
     const dropZone = document.getElementById("dropZone");
@@ -204,7 +205,7 @@
           if (attempt === maxRetries) {
             throw new Error("سرعت یا پایداری اینترنت برای ارسال این بخش کافی نبود. دوباره امتحان کن.");
           }
-          await new Promise((r) => setTimeout(r, 2000 * attempt));
+          await new Promise((r) => setTimeout(r, 1500 * attempt));
         }
       }
     }
@@ -215,6 +216,10 @@
         showError("لطفاً ابتدا یک فایل صوتی یا ویدیویی انتخاب کن.");
         return;
       }
+      if (selectedFile.size === 0) {
+        showError("فایل انتخاب‌شده خالی است.");
+        return;
+      }
 
       errorSection.classList.add("hidden");
       resultSection.classList.add("hidden");
@@ -223,7 +228,6 @@
       setProgress(1, "شروع ارتباط با سرور...");
 
       try {
-        // ۱. شروع آپلود
         const initData = new FormData();
         initData.append("filename", selectedFile.name);
         initData.append("keywords", keywordsInput.value);
@@ -235,24 +239,43 @@
         if (!initRes.ok) throw new Error("خطا در شروع آپلود.");
         const { job_id } = await initRes.json();
 
-        // ۲. ارسال تکه‌های ۲ مگابایتی با نمایش زنده حجم ارسال‌شده
         const totalSize = selectedFile.size;
         const totalMB = (totalSize / (1024 * 1024)).toFixed(1);
-        let offset = 0;
-
-        while (offset < totalSize) {
-          const end = Math.min(offset + CHUNK_SIZE, totalSize);
-          const chunk = selectedFile.slice(offset, end);
-
-          await uploadChunkWithRetry(job_id, chunk, offset);
-
-          offset = end;
-          const sentMB = (offset / (1024 * 1024)).toFixed(1);
-          const uploadPct = Math.max(1, Math.round((offset / totalSize) * 19));
-          setProgress(uploadPct, `در حال ارسال فایل (${sentMB} از ${totalMB} مگابایت)...`);
+        const chunks = [];
+        for (let offset = 0; offset < totalSize; offset += CHUNK_SIZE) {
+          chunks.push({ offset, end: Math.min(offset + CHUNK_SIZE, totalSize) });
         }
 
-        // ۳. اعلام اتمام آپلود و شروع پردازش هوش مصنوعی
+        let nextIndex = 0;
+        let uploadedBytes = 0;
+        let aborted = false;
+        const startTime = Date.now();
+
+        async function worker() {
+          while (!aborted && nextIndex < chunks.length) {
+            const current = chunks[nextIndex++];
+            const blob = selectedFile.slice(current.offset, current.end);
+            try {
+              await uploadChunkWithRetry(job_id, blob, current.offset);
+            } catch (err) {
+              aborted = true;
+              throw err;
+            }
+            uploadedBytes += (current.end - current.offset);
+            const sentMB = (uploadedBytes / (1024 * 1024)).toFixed(1);
+            const elapsedSec = Math.max((Date.now() - startTime) / 1000, 0.5);
+            const speedKB = Math.round((uploadedBytes / 1024) / elapsedSec);
+            const uploadPct = Math.max(1, Math.round((uploadedBytes / totalSize) * 19));
+            setProgress(uploadPct, `در حال ارسال (${sentMB} از ${totalMB} مگابایت — سرعت: ${speedKB} KB/s)...`);
+          }
+        }
+
+        const workers = Array.from(
+          { length: Math.min(PARALLEL_UPLOADS, chunks.length) },
+          () => worker()
+        );
+        await Promise.all(workers);
+
         setProgress(20, "فایل کامل ارسال شد. شروع پردازش...");
         const completeRes = await fetchWithTimeout(`/api/upload/complete/${job_id}`, {
           method: "POST",
