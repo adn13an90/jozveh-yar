@@ -1,260 +1,320 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
-
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>جزوه‌یار | تبدیل دقیق ویس و ویدیو به Word</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Vazirmatn', sans-serif;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>جزوه‌یار | تبدیل دقیق ویس و ویدیو به Word</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Vazirmatn', sans-serif; }
+  </style>
 </head>
-
 <body class="bg-slate-50 text-slate-800 min-h-screen flex items-center justify-center p-4">
 
-    <main class="w-full max-w-2xl bg-white rounded-3xl shadow-xl border border-slate-100 p-6 sm:p-8">
-        <!-- هدر -->
-        <div class="text-center mb-7">
-            <div
-                class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-indigo-100 text-indigo-600 text-2xl mb-3">
-                🎙️
-            </div>
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">جزوه‌یار هوشمند</h1>
-            <p class="text-slate-500 text-sm sm:text-base mt-2">
-                فایل صوتی یا ویدیویی کلاس را انتخاب کن تا دقیق و کلمه‌به‌کلمه به فایل Word تبدیل شود
-            </p>
+  <main class="w-full max-w-2xl bg-white rounded-3xl shadow-xl border border-slate-100 p-6 sm:p-8">
+    <div class="text-center mb-7">
+      <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-indigo-100 text-indigo-600 text-2xl mb-3">
+        🎙️
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">جزوه‌یار هوشمند</h1>
+      <p class="text-slate-500 text-sm sm:text-base mt-2">
+        فایل صوتی یا ویدیویی کلاس را انتخاب کن تا دقیق و کلمه‌به‌کلمه به فایل Word تبدیل شود
+      </p>
+    </div>
+
+    <form id="uploadForm" class="space-y-5">
+      <label
+        id="dropZone"
+        for="mediaInput"
+        class="flex flex-col items-center justify-center w-full h-44 border-2 border-dashed border-indigo-300 rounded-2xl bg-indigo-50/40 hover:bg-indigo-50 transition cursor-pointer p-4 text-center"
+      >
+        <svg class="w-10 h-10 text-indigo-500 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+        </svg>
+        <span id="fileLabel" class="font-bold text-indigo-700">برای انتخاب فایل کلیک کن یا فایل را اینجا بکش</span>
+        <span id="fileMeta" class="text-xs text-slate-500 mt-1">پشتیبانی از همه فرمت‌ها (MP3، OGG، M4A، WAV، MP4، MKV و...)</span>
+        <input id="mediaInput" type="file" accept="audio/*,video/*" class="hidden" />
+      </label>
+
+      <div>
+        <label for="keywordsInput" class="block text-sm font-bold text-slate-700 mb-1.5">
+          اصطلاحات تخصصی یا اسم‌های سخت این جلسه (اختیاری)
+        </label>
+        <textarea
+          id="keywordsInput"
+          rows="2"
+          placeholder="مثلاً: میتوکندری، آدنوزین، هموستاز، TCP/IP (با ویرگول یا خط جدید جدا کن)"
+          class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400"
+        ></textarea>
+      </div>
+
+      <button
+        id="submitBtn"
+        type="submit"
+        class="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base shadow-md shadow-indigo-200 transition disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        تبدیل به فایل Word
+      </button>
+    </form>
+
+    <section id="progressSection" class="hidden mt-6 p-5 rounded-2xl bg-slate-50 border border-slate-200">
+      <div class="flex justify-between items-center text-sm font-bold text-slate-700 mb-2">
+        <span id="statusText">در حال آماده‌سازی...</span>
+        <span id="percentText" class="text-indigo-600">0%</span>
+      </div>
+      <div class="w-full bg-slate-200 rounded-full h-3 overflow-hidden">
+        <div id="progressBar" class="bg-indigo-600 h-3 rounded-full transition-all duration-300" style="width: 0%"></div>
+      </div>
+      <p class="text-xs text-slate-500 mt-3">
+        لطفاً تا پایان کار این صفحه را نبندید. برای فایل‌های ۱.۵ ساعته معمولاً ۲ تا ۴ دقیقه زمان می‌برد.
+      </p>
+    </section>
+
+    <section id="errorSection" class="hidden mt-6 p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium"></section>
+
+    <section id="resultSection" class="hidden mt-6 space-y-4">
+      <div class="p-5 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div>
+          <h2 class="font-extrabold text-emerald-800 text-lg">جزوه با موفقیت آماده شد!</h2>
+          <p class="text-xs text-emerald-700 mt-0.5">فایل Word با تنظیمات راست‌به‌چپ فارسی آماده دانلود است.</p>
         </div>
+        <a
+          id="downloadBtn"
+          href="#"
+          class="w-full sm:w-auto text-center px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow transition"
+        >
+          دانلود فایل Word
+        </a>
+      </div>
 
-        <!-- فرم آپلود -->
-        <form id="uploadForm" class="space-y-5">
-            <!-- باکس انتخاب یا کشیدن فایل -->
-            <label id="dropZone" for="mediaInput"
-                class="flex flex-col items-center justify-center w-full h-44 border-2 border-dashed border-indigo-300 rounded-2xl bg-indigo-50/40 hover:bg-indigo-50 transition cursor-pointer p-4 text-center">
-                <svg class="w-10 h-10 text-indigo-500 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-                </svg>
-                <span id="fileLabel" class="font-bold text-indigo-700">برای انتخاب فایل کلیک کن یا فایل را اینجا
-                    بکش</span>
-                <span id="fileMeta" class="text-xs text-slate-500 mt-1">پشتیبانی از همه فرمت‌ها (MP3، OGG، M4A، WAV،
-                    MP4، MKV و...)</span>
-                <input id="mediaInput" type="file" accept="audio/*,video/*" class="hidden" />
-            </label>
+      <div>
+        <div class="flex justify-between items-center mb-1.5">
+          <span class="text-sm font-bold text-slate-700">پیش‌نمایش متن پیاده‌سازی‌شده:</span>
+          <button id="copyBtn" type="button" class="text-xs font-bold text-indigo-600 hover:underline">کپی کردن متن</button>
+        </div>
+        <textarea
+          id="previewBox"
+          readonly
+          rows="8"
+          class="w-full rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm leading-7 text-slate-700 focus:outline-none"
+        ></textarea>
+      </div>
 
-            <!-- باکس اختیاری اصطلاحات تخصصی -->
-            <div>
-                <label for="keywordsInput" class="block text-sm font-bold text-slate-700 mb-1.5">
-                    اصطلاحات تخصصی یا اسم‌های سخت این جلسه (اختیاری)
-                </label>
-                <textarea id="keywordsInput" rows="2"
-                    placeholder="مثلاً: میتوکندری، آدنوزین، هموستاز، TCP/IP (با ویرگول یا خط جدید جدا کن)"
-                    class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400"></textarea>
-            </div>
+      <button
+        id="resetBtn"
+        type="button"
+        class="w-full py-2.5 rounded-xl border border-slate-300 text-slate-700 font-bold text-sm hover:bg-slate-100 transition"
+      >
+        تبدیل یک فایل جدید
+      </button>
+    </section>
+  </main>
 
-            <!-- دکمه شروع -->
-            <button id="submitBtn" type="submit"
-                class="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base shadow-md shadow-indigo-200 transition disabled:opacity-50 disabled:cursor-not-allowed">
-                تبدیل به فایل Word
-            </button>
-        </form>
+  <script>
+    const CHUNK_SIZE = 2 * 1024 * 1024; // هر تکه ۲ مگابایت
 
-        <!-- بخش نوار پیشرفت -->
-        <section id="progressSection" class="hidden mt-6 p-5 rounded-2xl bg-slate-50 border border-slate-200">
-            <div class="flex justify-between items-center text-sm font-bold text-slate-700 mb-2">
-                <span id="statusText">در حال آپلود فایل...</span>
-                <span id="percentText" class="text-indigo-600">0%</span>
-            </div>
-            <div class="w-full bg-slate-200 rounded-full h-3 overflow-hidden">
-                <div id="progressBar" class="bg-indigo-600 h-3 rounded-full transition-all duration-500"
-                    style="width: 0%"></div>
-            </div>
-            <p class="text-xs text-slate-500 mt-3">
-                لطفاً تا پایان کار این صفحه را نبندید. برای فایل‌های ۱.۵ ساعته معمولاً ۲ تا ۴ دقیقه زمان می‌برد.
-            </p>
-        </section>
+    const form = document.getElementById("uploadForm");
+    const dropZone = document.getElementById("dropZone");
+    const mediaInput = document.getElementById("mediaInput");
+    const fileLabel = document.getElementById("fileLabel");
+    const fileMeta = document.getElementById("fileMeta");
+    const keywordsInput = document.getElementById("keywordsInput");
+    const submitBtn = document.getElementById("submitBtn");
 
-        <!-- پیام خطا -->
-        <section id="errorSection"
-            class="hidden mt-6 p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium">
-        </section>
+    const progressSection = document.getElementById("progressSection");
+    const statusText = document.getElementById("statusText");
+    const percentText = document.getElementById("percentText");
+    const progressBar = document.getElementById("progressBar");
 
-        <!-- بخش نتیجه و دانلود -->
-        <section id="resultSection" class="hidden mt-6 space-y-4">
-            <div
-                class="p-5 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row items-center justify-between gap-4">
-                <div>
-                    <h2 class="font-extrabold text-emerald-800 text-lg">جزوه با موفقیت آماده شد!</h2>
-                    <p class="text-xs text-emerald-700 mt-0.5">فایل Word با تنظیمات راست‌به‌چپ فارسی آماده دانلود است.
-                    </p>
-                </div>
-                <a id="downloadBtn" href="#"
-                    class="w-full sm:w-auto text-center px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow transition">
-                    دانلود فایل Word
-                </a>
-            </div>
+    const errorSection = document.getElementById("errorSection");
+    const resultSection = document.getElementById("resultSection");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const previewBox = document.getElementById("previewBox");
+    const copyBtn = document.getElementById("copyBtn");
+    const resetBtn = document.getElementById("resetBtn");
 
-            <div>
-                <div class="flex justify-between items-center mb-1.5">
-                    <span class="text-sm font-bold text-slate-700">پیش‌نمایش متن پیاده‌سازی‌شده:</span>
-                    <button id="copyBtn" type="button" class="text-xs font-bold text-indigo-600 hover:underline">کپی
-                        کردن متن</button>
-                </div>
-                <textarea id="previewBox" readonly rows="8"
-                    class="w-full rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm leading-7 text-slate-700 focus:outline-none"></textarea>
-            </div>
+    let selectedFile = null;
+    let pollTimer = null;
 
-            <button id="resetBtn" type="button"
-                class="w-full py-2.5 rounded-xl border border-slate-300 text-slate-700 font-bold text-sm hover:bg-slate-100 transition">
-                تبدیل یک فایل جدید
-            </button>
-        </section>
-    </main>
+    function updateSelectedFile(file) {
+      if (!file) return;
+      selectedFile = file;
+      const sizeMB = (file.size / (1024 * 1024)).toFixed(1);
+      fileLabel.textContent = file.name;
+      fileMeta.textContent = `حجم فایل: ${sizeMB} مگابایت — آماده تبدیل`;
+    }
 
-    <script>
-        const form = document.getElementById("uploadForm");
-        const dropZone = document.getElementById("dropZone");
-        const mediaInput = document.getElementById("mediaInput");
-        const fileLabel = document.getElementById("fileLabel");
-        const fileMeta = document.getElementById("fileMeta");
-        const keywordsInput = document.getElementById("keywordsInput");
-        const submitBtn = document.getElementById("submitBtn");
+    mediaInput.addEventListener("change", () => {
+      if (mediaInput.files.length > 0) updateSelectedFile(mediaInput.files[0]);
+    });
 
-        const progressSection = document.getElementById("progressSection");
-        const statusText = document.getElementById("statusText");
-        const percentText = document.getElementById("percentText");
-        const progressBar = document.getElementById("progressBar");
+    dropZone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropZone.classList.add("border-indigo-600", "bg-indigo-100/60");
+    });
 
-        const errorSection = document.getElementById("errorSection");
-        const resultSection = document.getElementById("resultSection");
-        const downloadBtn = document.getElementById("downloadBtn");
-        const previewBox = document.getElementById("previewBox");
-        const copyBtn = document.getElementById("copyBtn");
-        const resetBtn = document.getElementById("resetBtn");
+    dropZone.addEventListener("dragleave", () => {
+      dropZone.classList.remove("border-indigo-600", "bg-indigo-100/60");
+    });
 
-        let selectedFile = null;
-        let pollTimer = null;
+    dropZone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropZone.classList.remove("border-indigo-600", "bg-indigo-100/60");
+      if (e.dataTransfer.files.length > 0) updateSelectedFile(e.dataTransfer.files[0]);
+    });
 
-        function updateSelectedFile(file) {
-            if (!file) return;
-            selectedFile = file;
-            const sizeMB = (file.size / (1024 * 1024)).toFixed(1);
-            fileLabel.textContent = file.name;
-            fileMeta.textContent = `حجم فایل: ${sizeMB} مگابایت — آماده تبدیل`;
+    function showError(msg) {
+      errorSection.textContent = msg;
+      errorSection.classList.remove("hidden");
+      progressSection.classList.add("hidden");
+      submitBtn.disabled = false;
+    }
+
+    function setProgress(percent, text) {
+      progressBar.style.width = `${percent}%`;
+      percentText.textContent = `${percent}%`;
+      statusText.textContent = text;
+    }
+
+    async function fetchWithTimeout(url, options, timeoutMs = 45000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        return await fetch(url, { ...options, signal: controller.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function uploadChunkWithRetry(jobId, blob, offset, maxRetries = 4) {
+      for (let attempt = 1; attempt <= maxRetries; attempt++) {
+        const fd = new FormData();
+        fd.append("offset", String(offset));
+        fd.append("chunk", blob, "chunk.bin");
+        try {
+          const res = await fetchWithTimeout(`/api/upload/chunk/${jobId}`, {
+            method: "POST",
+            body: fd,
+          }, 45000);
+          if (res.ok) return;
+          if (res.status === 404) throw new Error("نشست آپلود منقضی شد. دوباره تلاش کن.");
+        } catch (err) {
+          if (attempt === maxRetries) {
+            throw new Error("سرعت یا پایداری اینترنت برای ارسال این بخش کافی نبود. دوباره امتحان کن.");
+          }
+          await new Promise((r) => setTimeout(r, 2000 * attempt));
+        }
+      }
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!selectedFile) {
+        showError("لطفاً ابتدا یک فایل صوتی یا ویدیویی انتخاب کن.");
+        return;
+      }
+
+      errorSection.classList.add("hidden");
+      resultSection.classList.add("hidden");
+      progressSection.classList.remove("hidden");
+      submitBtn.disabled = true;
+      setProgress(1, "شروع ارتباط با سرور...");
+
+      try {
+        // ۱. شروع آپلود
+        const initData = new FormData();
+        initData.append("filename", selectedFile.name);
+        initData.append("keywords", keywordsInput.value);
+
+        const initRes = await fetchWithTimeout("/api/upload/init", {
+          method: "POST",
+          body: initData,
+        }, 30000);
+        if (!initRes.ok) throw new Error("خطا در شروع آپلود.");
+        const { job_id } = await initRes.json();
+
+        // ۲. ارسال تکه‌های ۲ مگابایتی با نمایش زنده حجم ارسال‌شده
+        const totalSize = selectedFile.size;
+        const totalMB = (totalSize / (1024 * 1024)).toFixed(1);
+        let offset = 0;
+
+        while (offset < totalSize) {
+          const end = Math.min(offset + CHUNK_SIZE, totalSize);
+          const chunk = selectedFile.slice(offset, end);
+
+          await uploadChunkWithRetry(job_id, chunk, offset);
+
+          offset = end;
+          const sentMB = (offset / (1024 * 1024)).toFixed(1);
+          const uploadPct = Math.max(1, Math.round((offset / totalSize) * 19));
+          setProgress(uploadPct, `در حال ارسال فایل (${sentMB} از ${totalMB} مگابایت)...`);
         }
 
-        mediaInput.addEventListener("change", () => {
-            if (mediaInput.files.length > 0) updateSelectedFile(mediaInput.files[0]);
-        });
+        // ۳. اعلام اتمام آپلود و شروع پردازش هوش مصنوعی
+        setProgress(20, "فایل کامل ارسال شد. شروع پردازش...");
+        const completeRes = await fetchWithTimeout(`/api/upload/complete/${job_id}`, {
+          method: "POST",
+        }, 30000);
+        if (!completeRes.ok) throw new Error("خطا در شروع پردازش فایل.");
 
-        dropZone.addEventListener("dragover", (e) => {
-            e.preventDefault();
-            dropZone.classList.add("border-indigo-600", "bg-indigo-100/60");
-        });
+        startPolling(job_id);
+      } catch (err) {
+        showError(err.message || "خطا در ارسال فایل.");
+      }
+    });
 
-        dropZone.addEventListener("dragleave", () => {
-            dropZone.classList.remove("border-indigo-600", "bg-indigo-100/60");
-        });
+    function startPolling(jobId) {
+      if (pollTimer) clearInterval(pollTimer);
+      let failCount = 0;
 
-        dropZone.addEventListener("drop", (e) => {
-            e.preventDefault();
-            dropZone.classList.remove("border-indigo-600", "bg-indigo-100/60");
-            if (e.dataTransfer.files.length > 0) {
-                updateSelectedFile(e.dataTransfer.files[0]);
-            }
-        });
+      pollTimer = setInterval(async () => {
+        try {
+          const res = await fetchWithTimeout(`/api/status/${jobId}`, {}, 20000);
+          if (!res.ok) throw new Error("status_err");
+          const data = await res.json();
+          failCount = 0;
 
-        function showError(msg) {
-            errorSection.textContent = msg;
-            errorSection.classList.remove("hidden");
+          if (data.status === "processing") {
+            setProgress(data.progress, data.message);
+          } else if (data.status === "done") {
+            clearInterval(pollTimer);
+            setProgress(100, data.message);
             progressSection.classList.add("hidden");
+            resultSection.classList.remove("hidden");
+            downloadBtn.href = `/api/download/${jobId}`;
+            previewBox.value = data.preview_text;
             submitBtn.disabled = false;
+          } else if (data.status === "error") {
+            clearInterval(pollTimer);
+            showError(data.message || "خطایی در پردازش رخ داد.");
+          }
+        } catch {
+          failCount += 1;
+          if (failCount >= 8) {
+            clearInterval(pollTimer);
+            showError("ارتباط با سرور قطع شد. دوباره امتحان کن.");
+          }
         }
+      }, 3000);
+    }
 
-        function setProgress(percent, text) {
-            progressBar.style.width = `${percent}%`;
-            percentText.textContent = `${percent}%`;
-            statusText.textContent = text;
-        }
+    copyBtn.addEventListener("click", async () => {
+      await navigator.clipboard.writeText(previewBox.value);
+      copyBtn.textContent = "کپی شد!";
+      setTimeout(() => (copyBtn.textContent = "کپی کردن متن"), 2000);
+    });
 
-        form.addEventListener("submit", async (e) => {
-            e.preventDefault();
-            if (!selectedFile) {
-                showError("لطفاً ابتدا یک فایل صوتی یا ویدیویی انتخاب کن.");
-                return;
-            }
-
-            errorSection.classList.add("hidden");
-            resultSection.classList.add("hidden");
-            progressSection.classList.remove("hidden");
-            submitBtn.disabled = true;
-            setProgress(3, "در حال ارسال فایل به سرور...");
-
-            const formData = new FormData();
-            formData.append("file", selectedFile);
-            formData.append("keywords", keywordsInput.value);
-
-            try {
-                const res = await fetch("/api/upload", { method: "POST", body: formData });
-                if (!res.ok) {
-                    const err = await res.json().catch(() => ({}));
-                    throw new Error(err.detail || "خطا در ارسال فایل.");
-                }
-                const data = await res.json();
-                startPolling(data.job_id);
-            } catch (err) {
-                showError(err.message);
-            }
-        });
-
-        function startPolling(jobId) {
-            if (pollTimer) clearInterval(pollTimer);
-
-            pollTimer = setInterval(async () => {
-                try {
-                    const res = await fetch(`/api/status/${jobId}`);
-                    const data = await res.json();
-
-                    if (data.status === "processing") {
-                        setProgress(data.progress, data.message);
-                    } else if (data.status === "done") {
-                        clearInterval(pollTimer);
-                        setProgress(100, data.message);
-                        progressSection.classList.add("hidden");
-                        resultSection.classList.remove("hidden");
-                        downloadBtn.href = `/api/download/${jobId}`;
-                        previewBox.value = data.preview_text;
-                        submitBtn.disabled = false;
-                    } else if (data.status === "error") {
-                        clearInterval(pollTimer);
-                        showError(data.message || "خطایی در پردازش رخ داد.");
-                    }
-                } catch {
-                    clearInterval(pollTimer);
-                    showError("ارتباط با سرور قطع شد. دوباره امتحان کن.");
-                }
-            }, 3000);
-        }
-
-        copyBtn.addEventListener("click", async () => {
-            await navigator.clipboard.writeText(previewBox.value);
-            copyBtn.textContent = "کپی شد!";
-            setTimeout(() => (copyBtn.textContent = "کپی کردن متن"), 2000);
-        });
-
-        resetBtn.addEventListener("click", () => {
-            selectedFile = null;
-            mediaInput.value = "";
-            keywordsInput.value = "";
-            fileLabel.textContent = "برای انتخاب فایل کلیک کن یا فایل را اینجا بکش";
-            fileMeta.textContent = "پشتیبانی از همه فرمت‌ها (MP3، OGG، M4A، WAV، MP4، MKV و...)";
-            resultSection.classList.add("hidden");
-            errorSection.classList.add("hidden");
-        });
-    </script>
+    resetBtn.addEventListener("click", () => {
+      selectedFile = null;
+      mediaInput.value = "";
+      keywordsInput.value = "";
+      fileLabel.textContent = "برای انتخاب فایل کلیک کن یا فایل را اینجا بکش";
+      fileMeta.textContent = "پشتیبانی از همه فرمت‌ها (MP3، OGG، M4A، WAV، MP4، MKV و...)";
+      resultSection.classList.add("hidden");
+      errorSection.classList.add("hidden");
+    });
+  </script>
 </body>
-
 </html>

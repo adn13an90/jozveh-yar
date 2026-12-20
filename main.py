@@ -19,7 +19,6 @@ STORAGE_DIR.mkdir(exist_ok=True)
 
 app = FastAPI(title="جزوه‌یار هوشمند")
 
-# نگهداری وضعیت کارهای در حال انجام
 JOBS: Dict[str, dict] = {}
 
 
@@ -35,7 +34,9 @@ def _run_job(job_id: str, input_path: Path, original_stem: str, keywords: list[s
     output_docx = STORAGE_DIR / f"{job_id}.docx"
 
     def update_progress(percent: int, message: str):
-        JOBS[job_id]["progress"] = percent
+        # نگاشت پیشرفت پردازش از ۲۰٪ تا ۹۹٪ (۰ تا ۲۰٪ مربوط به آپلود است)
+        mapped = 20 + int(percent * 0.79)
+        JOBS[job_id]["progress"] = min(mapped, 99)
         JOBS[job_id]["message"] = message
 
     try:
@@ -77,7 +78,6 @@ def _run_job(job_id: str, input_path: Path, original_stem: str, keywords: list[s
             }
         )
     finally:
-        # پاک کردن فوری فایل اصلی و تکه‌های صوتی برای آزاد ماندن حافظه
         if work_dir.exists():
             shutil.rmtree(work_dir, ignore_errors=True)
 
@@ -88,39 +88,70 @@ async def home():
     return html_file.read_text(encoding="utf-8")
 
 
-@app.post("/api/upload")
-async def upload_media(
-    background_tasks: BackgroundTasks,
-    file: UploadFile = File(...),
+@app.post("/api/upload/init")
+async def init_upload(
+    filename: str = Form(...),
     keywords: str = Form(""),
 ):
-    if not file.filename:
-        raise HTTPException(status_code=400, detail="لطفاً یک فایل انتخاب کنید.")
-
     job_id = uuid.uuid4().hex
     work_dir = STORAGE_DIR / job_id
     work_dir.mkdir(parents=True, exist_ok=True)
 
-    original_path = Path(file.filename)
+    original_path = Path(filename)
     ext = original_path.suffix or ".bin"
     original_stem = original_path.stem or "جزوه"
     saved_input_path = work_dir / f"input{ext}"
-
-    # ذخیره مستقیم روی دیسک به صورت تکه‌ای (جلوگیری از پر شدن رم)
-    with open(saved_input_path, "wb") as out_file:
-        while chunk := await file.read(1024 * 1024):
-            out_file.write(chunk)
+    saved_input_path.touch()
 
     JOBS[job_id] = {
-        "status": "processing",
-        "progress": 5,
-        "message": "فایل دریافت شد. شروع پردازش...",
+        "status": "uploading",
+        "progress": 0,
+        "message": "آماده دریافت فایل...",
         "preview_text": "",
+        "input_path": str(saved_input_path),
+        "original_stem": original_stem,
+        "keywords": _parse_keywords(keywords),
     }
+    return {"job_id": job_id}
 
-    parsed_keywords = _parse_keywords(keywords)
-    background_tasks.add_task(_run_job, job_id, saved_input_path, original_stem, parsed_keywords)
 
+@app.post("/api/upload/chunk/{job_id}")
+async def upload_chunk(
+    job_id: str,
+    offset: int = Form(...),
+    chunk: UploadFile = File(...),
+):
+    job = JOBS.get(job_id)
+    if not job or job["status"] != "uploading":
+        raise HTTPException(status_code=404, detail="شناسه آپلود معتبر نیست.")
+
+    input_path = Path(job["input_path"])
+    data = await chunk.read()
+    # نوشتن در موقعیت دقیق (offset) تا در صورت تلاش مجدد، دیتای تکراری نوشته نشود
+    with open(input_path, "r+b") as f:
+        f.seek(offset)
+        f.write(data)
+
+    return {"ok": True}
+
+
+@app.post("/api/upload/complete/{job_id}")
+async def complete_upload(job_id: str, background_tasks: BackgroundTasks):
+    job = JOBS.get(job_id)
+    if not job or job["status"] != "uploading":
+        raise HTTPException(status_code=404, detail="شناسه آپلود معتبر نیست.")
+
+    job["status"] = "processing"
+    job["progress"] = 20
+    job["message"] = "فایل کامل دریافت شد. شروع پردازش..."
+
+    background_tasks.add_task(
+        _run_job,
+        job_id,
+        Path(job["input_path"]),
+        job["original_stem"],
+        job["keywords"],
+    )
     return {"job_id": job_id}
 
 
